@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English 5 Speaking Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e88e5; --secondary: #f4511e; --bg: #f0f4f8; --gold: #ffc107; }
+        body { font-family: 'Quicksand', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        
+        /* Chế độ Switch */
+        .mode-switch { display: flex; gap: 10px; margin-bottom: 20px; background: #eee; padding: 5px; border-radius: 50px; }
+        .mode-btn { flex: 1; padding: 10px; border: none; border-radius: 40px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .mode-btn.active { background: var(--primary); color: white; }
+
+        h1 { text-align: center; color: var(--primary); margin-bottom: 20px; }
+        .info-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        input, select, textarea { width: 100%; padding: 15px; border-radius: 15px; border: 2px solid #e0e0e0; font-size: 16px; box-sizing: border-box; }
+        
+        .card { background: #f8fbff; padding: 20px; border-radius: 20px; margin-bottom: 20px; border-left: 8px solid var(--primary); }
+        .sample-box { font-style: italic; color: #555; margin: 10px 0; background: #fff; padding: 15px; border-radius: 10px; min-height: 40px; }
+        
+        button { cursor: pointer; padding: 15px; border: none; border-radius: 50px; font-weight: bold; width: 100%; transition: 0.3s; }
+        .btn-speak { background: var(--primary); color: white; font-size: 18px; margin-top: 10px; }
+        .btn-listen { background: #e3f2fd; color: var(--primary); margin-bottom: 10px; }
+
+        .feedback-area { margin-top: 20px; padding: 20px; border-radius: 15px; background: #fff; border: 2px dashed #ccc; }
+        .error-word { color: #d32f2f; text-decoration: underline; font-weight: bold; cursor: pointer; }
+        .correct-word { color: #2e7d32; font-weight: bold; }
+
+        /* Certificate - To và Sang trọng */
+        #cert {
+            display: none; margin-top: 40px; padding: 60px; border: 20px double #d4af37;
+            background: #fffef0; text-align: center; position: relative;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.4);
+        }
+        .cert-header { font-family: 'Montserrat', sans-serif; color: #af8a1d; font-size: 45px; margin-bottom: 10px; }
+        .cert-name { font-size: 40px; color: #1a237e; border-bottom: 3px solid #1a237e; display: inline-block; margin: 25px 0; padding: 0 40px; }
+        .stars { font-size: 40px; color: var(--gold); margin: 20px 0; }
+        .sig-container { display: flex; justify-content: space-around; margin-top: 60px; }
+        .sig { font-style: italic; font-size: 22px; border-top: 1px solid #999; padding-top: 10px; min-width: 200px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎤 English 5 Practice</h1>
+
+    <div class="mode-switch">
+        <button class="mode-btn active" onclick="setMode('unit')">Học theo Unit</button>
+        <button class="mode-btn" onclick="setMode('free')">Nói tự do (Free Talk)</button>
+    </div>
+
+    <div class="info-bar">
+        <input type="text" id="studentName" placeholder="Tên học sinh...">
+        <input type="text" id="studentClass" placeholder="Lớp (Ví dụ: 5/1)">
+    </div>
+
+    <div class="card" id="unitCard">
+        <label><b>Chọn bài học:</b></label>
+        <select id="unitSelector" onchange="loadUnit()"></select>
+        <div class="sample-box" id="sampleDisplay"></div>
+        <button class="btn-listen" onclick="speak(sampleDisplay.innerText)">🔊 Nghe câu mẫu</button>
+    </div>
+
+    <div class="card" id="freeCard" style="display:none">
+        <label><b>Chế độ Nói tự do:</b></label>
+        <div class="sample-box">Bạn hãy nói bất cứ điều gì bằng tiếng Anh. AI sẽ giúp bạn sửa phát âm của chính câu đó!</div>
+    </div>
+
+    <div class="card">
+        <textarea id="studentText" rows="3" placeholder="Lời nói của bạn sẽ hiện ở đây..."></textarea>
+        <button class="btn-speak" onclick="startRecognition()">🎙️ NHẤN VÀ NÓI</button>
+    </div>
+
+    <div class="feedback-area">
+        <h3 style="margin:0 0 10px 0">🤖 AI Feedback</h3>
+        <div id="fbContent">Đang chờ bạn nói...</div>
+    </div>
+
+    <div id="cert">
+        <div class="cert-header">CERTIFICATE</div>
+        <div style="font-size: 22px; color: #666; letter-spacing: 2px;">OF ENGLISH SPEAKING EXCELLENCE</div>
+        <p style="font-size: 20px;">This certificate is proudly presented to</p>
+        <div class="cert-name" id="cName">...</div>
+        <p style="font-size: 18px;">Class: <span id="cClass">...</span></p>
+        <p style="font-size: 20px;">For successfully completing</p>
+        <h2 id="cUnit" style="color:#af8a1d; font-size: 30px;">UNIT PRACTICE</h2>
+        <div class="stars" id="cStars">⭐⭐⭐⭐⭐</div>
+        <p><i>"Keep practising English every day to become a master!"</i></p>
+        <div class="sig-container">
+            <div class="sig">Mrs Tran Thi Kim Yen</div>
+            <div class="sig">Mrs Pham Thi Ngoc Bich</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dữ liệu từ file Word 
+const unitsData = {
+    1: { t: "Unit 1: All about me", s: "I’m Hoang. I’m in class 5/3. I live in the countryside. My favourite colour is yellow. It’s a dolphin. It’s a sandwich. It’s table tennis." },
+    2: { t: "Unit 2: My address", s: "I live in a flat. My address is 65 Le Loi Street." },
+    3: { t: "Unit 3: Nationalities", s: "He’s Vietnamese. She’s active and clever." },
+    4: { t: "Unit 4: Free time", s: "I like going for a walk and playing the violin. At the weekend, I surf the Internet." },
+    5: { t: "Unit 5: Future jobs", s: "I’d like to be a teacher because I’d like to teach children. I’d like to be a firefighter to put out fires." },
+    6: { t: "Unit 6: School rooms", s: "Go past the library and turn right. The art room is on the second floor." },
+    7: { t: "Unit 7: School activities", s: "She likes reading books because she thinks it’s interesting." },
+    8: { t: "Unit 8: Positions", s: "The crayons are on the table. This pencil sharpener is Huong’s." },
+    9: { t: "Unit 9: Past activities", s: "We were at the campsite. We danced around the campfire and watched the fish." },
+    10: { t: "Unit 10: Ba Na Hills", s: "They visited the old buildings in Ba Na Hills." },
+    11: { t: "Unit 11: Ha Long Bay", s: "I swam with my mother. We took a boat trip around the bay." },
+    12: { t: "Unit 12: Tet Holiday", s: "I will make banh chung and visit my grandparents." },
+    13: { t: "Unit 13: Special Events", s: "We'll have pizza and milk tea at the party on Children's Day." },
+    14: { t: "Unit 14: Staying Healthy", s: "She does yoga once a week to stay healthy." },
+    15: { t: "Unit 15: Health Problems", s: "I have a toothache. You should go to the dentist." },
+    16: { t: "Unit 16: Weather", s: "It’s cold in winter. I wear a jumper and jeans." },
+    17: { t: "Unit 17: Fairy Tales", s: "The main characters are the fox and the crow. She sang beautifully." },
+    18: { t: "Unit 18: Visiting Places", s: "I want to visit Dragon Bridge. You can get there by bus." },
+    19: { t: "Unit 19: Opinions", s: "I think Hoi An Old Town is peaceful. It’s about 29 kilometres from Da Nang." },
+    20: { t: "Unit 20: Summer Plans", s: "I'm going to visit Phong Nha Cave and join a music club." }
+};
+
+let currentMode = 'unit';
+const selector = document.getElementById('unitSelector');
+
+// Khởi tạo danh sách bài học
+for (let i in unitsData) {
+    let opt = document.createElement('option');
+    opt.value = i;
+    opt.innerHTML = unitsData[i].t;
+    selector.appendChild(opt);
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('unitCard').style.display = mode === 'unit' ? 'block' : 'none';
+    document.getElementById('freeCard').style.display = mode === 'free' ? 'block' : 'none';
+    document.getElementById('cert').style.display = 'none';
+    document.getElementById('fbContent').innerHTML = "Sẵn sàng!";
+}
+
+function loadUnit() {
+    document.getElementById('sampleDisplay').innerText = unitsData[selector.value].s;
+}
+loadUnit();
+
+function speak(text) {
+    window.speechSynthesis.cancel();
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'en-US';
+    msg.rate = 0.8;
+    window.speechSynthesis.speak(msg);
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = 'en-US';
+
+function startRecognition() {
+    recognition.start();
+    document.getElementById('fbContent').innerHTML = "Đang lắng nghe... 👂";
+}
+
+recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById('studentText').value = transcript;
+    
+    if (currentMode === 'unit') {
+        processUnitFeedback(transcript);
+    } else {
+        processFreeFeedback(transcript);
+    }
+};
+
+// --- CHẾ ĐỘ UNIT: So sánh với mẫu ---
+function processUnitFeedback(said) {
+    const sample = unitsData[selector.value].s.toLowerCase().replace(/[.,!]/g,"");
+    const student = said.toLowerCase().replace(/[.,!]/g,"");
+    
+    const sampleWords = sample.split(" ");
+    const studentWords = student.split(" ");
+    
+    let html = "";
+    let wrongWords = [];
+    sampleWords.forEach(w => {
+        if (studentWords.includes(w)) {
+            html += `<span class="correct-word">${w}</span> `;
+        } else {
+            html += `<span class="error-word" onclick="speak('${w}')">${w}</span> `;
+            wrongWords.push(w);
+        }
+    });
+
+    const score = Math.max(1, Math.round(( (sampleWords.length - wrongWords.length) / sampleWords.length) * 5));
+    
+    document.getElementById('fbContent').innerHTML = `
+        <p><b>Kết quả:</b> (Chạm vào từ đỏ để nghe lại)</p>
+        <p>${html}</p>
+    `;
+
+    if (wrongWords.length > 0) {
+        speak("Listen and repeat: " + wrongWords.join(", "));
+    } else {
+        speak("Excellent! You said it perfectly.");
+    }
+    showCert(score, unitsData[selector.value].t);
+}
+
+// --- CHẾ ĐỘ FREE: Sửa theo lời học sinh ---
+function processFreeFeedback(said) {
+    // Trong chế độ Free, AI đóng vai trò "Echo" (Gương thần)
+    // AI sẽ lặp lại chính xác lời học sinh nhưng với giọng chuẩn nhất
+    document.getElementById('fbContent').innerHTML = `
+        <p><b>Bạn vừa nói:</b></p>
+        <p style="font-size:18px; color:var(--primary)">"${said}"</p>
+        <p><i>🤖 AI đang đọc lại chuẩn câu của bạn...</i></p>
+    `;
+    
+    // AI đọc lại lời của HS để HS nhận ra lỗi sai của mình
+    speak(said);
+
+    // Chấm điểm dựa trên độ dài (độ trôi chảy)
+    let score = said.split(" ").length > 5 ? 5 : 3;
+    showCert(score, "Free Speaking Mode");
+}
+
+function showCert(stars, title) {
+    document.getElementById('cName').innerText = document.getElementById('studentName').value || "Great Student";
+    document.getElementById('cClass').innerText = document.getElementById('studentClass').value || "5/1";
+    document.getElementById('cUnit').innerText = title.toUpperCase();
+    document.getElementById('cStars').innerText = "⭐".repeat(stars);
+    document.getElementById('cert').style.display = 'block';
+    document.getElementById('cert').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
